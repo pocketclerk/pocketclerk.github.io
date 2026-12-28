@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<!-- 這一行讓瀏覽器擋掉所有對外連線，頁面上填的東西送不出去 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>口袋 Clerk</title>
+<meta name="description" content="做給實習醫學生（clerk）用的小工具和 AI 用法：病史整理板、產科 progress、拿虛構病人練習的提示詞。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201080%201080%22%20width%3D%221080%22%20height%3D%221080%22%3E%3Crect%20width%3D%221080%22%20height%3D%221080%22%20rx%3D%22180%22%20fill%3D%22%23ffd02e%22/%3E%3Cpath%20d%3D%22M200%20470H880V810Q880%20880%20810%20880H270Q200%20880%20200%20810Z%22%20fill%3D%22%23efb800%22%20transform%3D%22translate%2818%2022%29%22/%3E%3Cpath%20d%3D%22M200%20470H880V810Q880%20880%20810%20880H270Q200%20880%20200%20810Z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22200%22%20y%3D%22470%22%20width%3D%22680%22%20height%3D%2286%22%20fill%3D%22%23e6ecf8%22/%3E%3Cpath%20d%3D%22M200%20556H880%22%20stroke%3D%22%23b9c6e4%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M222%20580V810Q222%20858%20270%20858H810Q858%20858%20858%20810V580%22%20fill%3D%22none%22%20stroke%3D%22%23b9c6e4%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2220%2014%22/%3E%3Cg%20transform%3D%22translate%28540%20120%29%20rotate%286%29%20scale%281.25%29%22%3E%3Crect%20x%3D%22-54%22%20y%3D%220%22%20width%3D%2222%22%20height%3D%2286%22%20rx%3D%229%22%20fill%3D%22%231c1d22%22/%3E%3Crect%20x%3D%22-26%22%20y%3D%2234%22%20width%3D%2222%22%20height%3D%2286%22%20rx%3D%229%22%20fill%3D%22%231f55d6%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%2222%22%20height%3D%2286%22%20rx%3D%229%22%20fill%3D%22%230f8a4b%22/%3E%3Crect%20x%3D%2230%22%20y%3D%220%22%20width%3D%2222%22%20height%3D%2286%22%20rx%3D%229%22%20fill%3D%22%23d92b2b%22/%3E%3Crect%20x%3D%22-62%22%20y%3D%2262%22%20width%3D%22124%22%20height%3D%22560%22%20rx%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2226%22%20y%3D%2262%22%20width%3D%2236%22%20height%3D%22560%22%20rx%3D%2218%22%20fill%3D%22%23d9e2f4%22/%3E%3Crect%20x%3D%22-50%22%20y%3D%2284%22%20width%3D%2214%22%20height%3D%2270%22%20rx%3D%227%22%20fill%3D%22%231c1d22%22/%3E%3Crect%20x%3D%22-22%22%20y%3D%2284%22%20width%3D%2214%22%20height%3D%22104%22%20rx%3D%227%22%20fill%3D%22%231f55d6%22/%3E%3Crect%20x%3D%226%22%20y%3D%2284%22%20width%3D%2214%22%20height%3D%2270%22%20rx%3D%227%22%20fill%3D%22%230f8a4b%22/%3E%3Crect%20x%3D%2234%22%20y%3D%2284%22%20width%3D%2214%22%20height%3D%2270%22%20rx%3D%227%22%20fill%3D%22%23d92b2b%22/%3E%3Crect%20x%3D%22-62%22%20y%3D%22250%22%20width%3D%22124%22%20height%3D%2222%22%20fill%3D%22%2314307c%22/%3E%3Crect%20x%3D%22-62%22%20y%3D%22272%22%20width%3D%22124%22%20height%3D%22360%22%20fill%3D%22%231f55d6%22/%3E%3Crect%20x%3D%2226%22%20y%3D%22272%22%20width%3D%2236%22%20height%3D%22360%22%20fill%3D%22%231742ad%22/%3E%3C/g%3E%3Cpath%20d%3D%22M200%20520H880V850Q880%20920%20810%20920H270Q200%20920%20200%20850Z%22%20fill%3D%22%23efb800%22%20transform%3D%22translate%2818%2022%29%22/%3E%3Cpath%20d%3D%22M200%20520H880V850Q880%20920%20810%20920H270Q200%20920%20200%20850Z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22200%22%20y%3D%22520%22%20width%3D%22680%22%20height%3D%2286%22%20fill%3D%22%23e6ecf8%22/%3E%3Cpath%20d%3D%22M200%20606H880%22%20stroke%3D%22%23b9c6e4%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M222%20630V850Q222%20898%20270%20898H810Q858%20898%20858%20850V630%22%20fill%3D%22none%22%20stroke%3D%22%23b9c6e4%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2220%2014%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="tabs" aria-label="分頁"><div class="w"><a href="#home">首頁</a><a href="#history">病史整理板</a><a href="#ob">產科 progress</a><a href="#prompts">AI 提示詞</a></div><p class="wip"><b>施工中</b>　句子用之前請自己核對</p></nav>
+<main>
+
+<div id="home">
+<section class="hero"><div class="w"><div class="t">
+<h1>口袋 Clerk</h1>
+<p><span data-name></span>做給實習醫學生（clerk）用的小東西。手機打開就能用，不用登入。</p>
+<div class="go"><a class="btn" href="#history">打開病史整理板</a><a class="btn alt" href="#prompts">看 AI 提示詞</a></div>
+</div><svg viewBox="230 170 640 740" role="img" aria-label="白袍口袋裡放著打勾的小卡和四色筆"><g transform="translate(300 232) rotate(-7) scale(1)"><rect width="330" height="520" rx="14" fill="#fff"/><rect width="330" height="78" rx="14" fill="#d92b2b"/><rect y="50" width="330" height="28" fill="#d92b2b"/><rect x="34" y="122" width="42" height="42" rx="8" fill="none" stroke="#14307c" stroke-width="7"/><rect x="100" y="135" width="180" height="16" rx="8" fill="#b9c6e4"/><path d="M42 142l13 14 28-36" fill="none" stroke="#0f8a4b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="196" width="42" height="42" rx="8" fill="none" stroke="#14307c" stroke-width="7"/><rect x="100" y="209" width="140" height="16" rx="8" fill="#b9c6e4"/><path d="M42 216l13 14 28-36" fill="none" stroke="#0f8a4b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="270" width="42" height="42" rx="8" fill="none" stroke="#14307c" stroke-width="7"/><rect x="100" y="283" width="190" height="16" rx="8" fill="#b9c6e4"/><path d="M42 290l13 14 28-36" fill="none" stroke="#0f8a4b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="344" width="42" height="42" rx="8" fill="none" stroke="#14307c" stroke-width="7"/><rect x="100" y="357" width="120" height="16" rx="8" fill="#b9c6e4"/></g><g transform="translate(706 196) rotate(6) scale(1)"><rect x="-54" y="0" width="22" height="86" rx="9" fill="#1c1d22"/><rect x="-26" y="34" width="22" height="86" rx="9" fill="#1f55d6"/><rect x="2" y="0" width="22" height="86" rx="9" fill="#0f8a4b"/><rect x="30" y="0" width="22" height="86" rx="9" fill="#d92b2b"/><rect x="-62" y="62" width="124" height="560" rx="20" fill="#fff"/><rect x="26" y="62" width="36" height="560" rx="18" fill="#d9e2f4"/><rect x="-50" y="84" width="14" height="70" rx="7" fill="#1c1d22"/><rect x="-22" y="84" width="14" height="104" rx="7" fill="#1f55d6"/><rect x="6" y="84" width="14" height="70" rx="7" fill="#0f8a4b"/><rect x="34" y="84" width="14" height="70" rx="7" fill="#d92b2b"/><rect x="-62" y="250" width="124" height="22" fill="#14307c"/><rect x="-62" y="272" width="124" height="360" fill="#1f55d6"/><rect x="26" y="272" width="36" height="360" fill="#1742ad"/></g><path d="M250 520H830V800Q830 870 760 870H320Q250 870 250 800Z" fill="#efb800" transform="translate(18 22)"/><path d="M250 520H830V800Q830 870 760 870H320Q250 870 250 800Z" fill="#fff"/><rect x="250" y="520" width="580" height="86" fill="#e6ecf8"/><path d="M250 606H830" stroke="#b9c6e4" stroke-width="5"/><path d="M272 630V800Q272 848 320 848H760Q808 848 808 800V630" fill="none" stroke="#b9c6e4" stroke-width="5" stroke-dasharray="20 14"/></svg></div></section>
+<section><div class="w">
+<h2>現在有這些</h2>
+<ul class="rows">
+<li><h3><a href="#history">病史整理板</a></h3><p>邊問邊點，問完就有一份照順序排好的中文口頭報告和英文病歷草稿，也會列出還沒問的項目。</p></li>
+<li><h3><a href="#ob">產科 progress</a></h3><p>自然產後、剖腹產後、安胎待產。看完病人點一點，排成英文的 SOAP。</p></li>
+<li><h3><a href="#prompts">AI 練習提示詞</a></h3><p>三段可以直接複製的提示詞：請 AI 當虛構病人、抽考你、聽你報告。</p></li>
+</ul>
+</div></section>
+<section class="rules"><div class="w">
+<h2>用 AI 之前，先記住這三件事</h2>
+<ol>
+<li><h3>不貼病人資料</h3><p>拿掉名字也一樣。病史、檢查結果、照片都不要貼進外面的 AI。</p></li>
+<li><h3>不直接相信</h3><p>劑量、數字、文獻都要回原始資料查一次，AI 會編出不存在的文獻。</p></li>
+<li><h3>不拿來下決定</h3><p>這裡的東西都是練習和整理用的。臨床判斷問學長姐和老師。</p></li>
+</ol>
+</div></section>
+</div>
+
+<div id="history" hidden><section><div class="w">
+<div class="top"><h2>病史整理板</h2>
+<p><b>不要填姓名、病歷號、床號、生日、電話。</b>內容只暫存在你這個瀏覽器分頁，不會傳出去。用完請按「全部清掉」。</p>
+<div class="bar"><button type="button" class="sm" id="hx-sample">看虛構範例</button><button type="button" class="sm" id="hx-clear">全部清掉</button></div></div>
+<div class="board">
+<div><form id="hx-form" autocomplete="off"></form><button type="button" class="sm main" id="hx-jump">看整理好的文字</button></div>
+<div id="hx-result">
+<div class="bar" role="group" aria-label="要哪一種"><button type="button" class="sm" data-mode="oral">中文口頭報告</button><button type="button" class="sm" data-mode="note">英文病歷草稿</button></div>
+<label class="f" for="hx-out"><span class="tip">可以直接改。打中文的地方，英文草稿會照樣留中文，請自己翻。</span></label>
+<textarea id="hx-out" spellcheck="false" aria-label="整理好的文字"></textarea>
+<p id="hx-miss" role="status"></p><p id="hx-risk" role="alert" hidden></p>
+<div class="bar"><button type="button" class="sm main" data-copy="hx-out">複製</button><span role="status"></span><button type="button" class="sm" id="hx-redo" hidden>丟掉我改的，照選項重做</button></div>
+</div></div>
+</div></section></div>
+
+<div id="ob" hidden><section><div class="w">
+<div class="top"><h2>產科 progress</h2>
+<p>看完病人點一點，排成英文的 SOAP。沒點的不會寫進去。</p>
+<p><b>不要填姓名、病歷號、床號、生日、電話。</b>內容只暫存在你這個瀏覽器分頁，不會傳出去。寫下一位之前請按「全部清掉」。</p>
+<div class="bar"><button type="button" class="sm" id="ob-sample">看虛構範例</button><button type="button" class="sm" id="ob-clear">全部清掉</button></div></div>
+<div class="board">
+<div><form id="ob-form" autocomplete="off"></form><button type="button" class="sm main jump" id="ob-jump">看整理好的文字</button></div>
+<div class="result" id="ob-result">
+<label class="f" for="ob-out"><span class="tip">可以直接改。存進病歷前，每一句都要跟你今天看到的一樣。</span></label>
+<textarea class="out" id="ob-out" spellcheck="false" aria-label="整理好的文字"></textarea>
+<p class="miss" id="ob-miss" role="status"></p><p class="risk" id="ob-risk" role="alert" hidden></p>
+<div class="bar"><button type="button" class="sm main" data-copy="ob-out">複製</button><span role="status"></span><button type="button" class="sm" id="ob-redo" hidden>丟掉我改的，照選項重做</button></div>
+</div></div>
+</div></section></div>
+
+<div id="prompts" hidden><section><div class="w">
+<h2>AI 練習提示詞</h2>
+<p>複製後貼到你習慣用的 AI，把【】裡的字換成你要的。<b>三段都只用虛構病例，不要貼真實病人的資料。</b></p>
+<div class="pr"><h3>請 AI 當病人，讓你練問診</h3><p>邊問邊把答案點進病史整理板，問完打「結束」，看自己漏了什麼。</p>
+<pre id="p1" tabindex="0">請你扮演一位虛構的病人，讓我練習問診。我是在台灣醫院實習的醫學生。全程用台灣的繁體中文。
+
+科別或主訴：【胸痛】
+難度：【簡單】
+（簡單＝典型表現、病人配合；中等＝有一兩個干擾症狀；困難＝表現不典型，或病人講不清楚）
+
+扮演時：
+1. 病例由你虛構，不要參考真實的人。如果我填的是科別，由你選一個常見主訴；如果是小孩，由你扮演家長。
+2. 不要說出或暗示診斷。你講過的症狀、時間、病史之後都不能改。
+3. 第一句只說主訴，像真的病人那樣講話，不用醫學名詞。
+4. 每次回答最多兩句，只答我問的那一項。我沒問的症狀、病史、緩解方式都不要提。我問得籠統，你就答得籠統。
+5. 我直接問診斷時，用病人的身分說你不知道。
+6. 只要我提到身體檢查、vital signs、檢驗、心電圖或影像，不管怎麼寫，都跳出角色，只給那一項的數值或客觀描述，不解讀，也不說正常或異常。下一句再回到病人身分。
+7. 扮演中不要加說明或提醒。
+
+我打「結束」時，停止扮演，告訴我：
+(a) 你設定的診斷，必須符合你前面講過的每一句話
+(b) 我漏問的重要問題，最多 5 個，每個說明為什麼要問
+(c) 我問得好的地方，最多 2 個，引用我的原話；沒有就直說沒有
+(d) 這個主訴不能漏掉的危險診斷
+不確定的醫學內容直接說不確定，不要編文獻或數字。
+
+現在直接用病人的身分說第一句話，不要先回覆其他內容。</pre>
+<div class="bar"><button type="button" class="sm main" data-copy="p1">複製</button><span role="status"></span></div></div>
+<div class="pr"><h3>請 AI 抽考你</h3><p>換科前一天，挑一個主題把觀念順過一次。</p>
+<pre id="p2" tabindex="0">我是在台灣醫院實習的醫學生，請用抽考的方式幫我把觀念弄懂。全程用台灣的繁體中文，醫學名詞附英文。
+
+主題：【急性闌尾炎】
+
+1. 一次只問一題，等我回答再繼續。從最基本的觀念開始，慢慢變難。
+2. 我答錯或答不完整時，先給一個提示讓我再試一次。還是不對，再用三句以內解釋。
+3. 問完 5 題停下來，列出我不熟的觀念，還有該去查哪一類資料，例如教科書的哪個主題、哪個學會的指引。
+4. 不要給文獻名稱、頁碼或網址。劑量和數字如果不確定，直接說不確定。
+
+現在問第一題。</pre>
+<div class="bar"><button type="button" class="sm main" data-copy="p2">複製</button><span role="status"></span></div></div>
+<div class="pr"><h3>請 AI 聽你報告</h3><p>把剛剛那個虛構病人整理好的報告貼進去，練被追問。</p>
+<pre id="p3" tabindex="0">我是在台灣醫院實習的醫學生，要練習口頭報告病人。下面是虛構的病例，不是真實病人。請你當帶教的住院醫師，用台灣的繁體中文回答。
+
+1. 先說我的報告聽完之後，你最想知道、但我沒講的三件事。
+2. 指出順序不對或太囉嗦的地方，引用我的原句。
+3. 追問我兩個問題，一次問一個，等我回答再問下一個。
+4. 不要幫我重寫整份報告，也不要補上我沒寫的病史或檢查結果。
+
+我的報告：
+【貼上虛構病例的報告】</pre>
+<div class="bar"><button type="button" class="sm main" data-copy="p3">複製</button><span role="status"></span></div></div>
+</div></section></div>
+
+</main>
+<footer><div class="w">
+<p>這是學習和整理文字用的工具，不提供診斷或治療建議，也不能取代醫療人員的判斷。能不能在你實習的醫院使用，照醫院規定。</p>
+<p><span data-name></span>是實習中的醫學生，這裡的內容代表個人，不代表任何學校或醫院。發現錯誤歡迎告訴我。</p>
+<p class="bar"><a data-link="ig" hidden>Instagram</a><a data-link="gh" hidden>GitHub</a></p>
+</div></footer>
+<script src="config.js"></script>
+<script src="history.js"></script>
+<script src="ob.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
